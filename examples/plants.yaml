@@ -1,0 +1,39 @@
+# Plant Trends page — one card per row, one entity per card.
+# Drop into a Lovelace view's `cards:` list.
+
+views:
+  - title: Plant Trends
+    path: plant-trends
+    icon: mdi:chart-line
+    cards:
+      - type: custom:trend-graph-card
+        entity: sensor.bird_of_paradise_soil_moisture
+        title: Bird of Paradise
+        icon: mdi:flower-tulip
+        hours_to_show: 168
+        ranges: [24, 48, 168]
+        y_min: 0
+        y_max: 100
+        grid:
+          major_every: 24h
+          major_label: ddd
+          minor_every: 6h
+        color_thresholds:
+          - { value: 0,  color: "#b94a4a" }
+          - { value: 20, color: "#d49b3a" }
+          - { value: 40, color: "#3aa53a" }
+        show:
+          extrema: true
+          threshold_bands: true
+
+      - type: custom:trend-graph-card
+        entity: sensor.plant3_humidity
+        title: Rubber Tree
+        icon: mdi:tree
+        ranges: [24, 48, 168]
+        y_min: 0
+        y_max: 100
+        color_thresholds:
+          - { value: 0,  color: "#b94a4a" }
+          - { value: 20, color: "#d49b3a" }
+          - { value: 40, color: "#3aa53a" }
