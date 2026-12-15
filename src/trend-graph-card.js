@@ -99,6 +99,21 @@ function deepMerge(target, source) {
   return out;
 }
 
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Values interpolated into the <style> block: HTML entities are not decoded
+// there, so drop characters that could end the declaration, rule or element.
+function cssValue(s) {
+  return String(s).replace(/[<>{};\\"'@]/g, "");
+}
+
 function colorForValue(v, thresholds, fallback) {
   if (!thresholds || !thresholds.length) return fallback;
   let c = thresholds[0].color;
@@ -273,9 +288,9 @@ class TrendGraphCard extends HTMLElement {
       }
     }
 
-    const lineColor = (cfg.color_thresholds && pts.length)
+    const lineColor = cssValue((cfg.color_thresholds && pts.length)
       ? colorForValue(pts[pts.length - 1].v, cfg.color_thresholds, cfg.line.color)
-      : cfg.line.color;
+      : cfg.line.color);
 
     let pathD = "", areaD = "";
     if (pts.length) {
@@ -318,18 +333,18 @@ class TrendGraphCard extends HTMLElement {
         if (hi <= yMin || lo >= yMax) continue;
         const yLo = y(Math.max(lo, yMin));
         const yHi = y(Math.min(hi, yMax));
-        bands += `<rect x="${PAD_L}" y="${yHi.toFixed(1)}" width="${innerW}" height="${(yLo-yHi).toFixed(1)}" fill="${sorted[i].color}" opacity="0.08"/>`;
+        bands += `<rect x="${PAD_L}" y="${yHi.toFixed(1)}" width="${innerW}" height="${(yLo-yHi).toFixed(1)}" fill="${escapeHtml(sorted[i].color)}" opacity="0.08"/>`;
       }
     }
 
     const rangePill = this._ranges.length > 1
-      ? `<div class="ranges">${this._ranges.map((rg,i) => `<button data-i="${i}" class="${i===this._activeIdx?'active':''}">${rg.label}</button>`).join("")}</div>`
+      ? `<div class="ranges">${this._ranges.map((rg,i) => `<button data-i="${i}" class="${i===this._activeIdx?'active':''}">${escapeHtml(rg.label)}</button>`).join("")}</div>`
       : "";
 
     const gridToggles = cfg.show.grid_toggles
       ? `<div class="toggles">
           <button class="tog ${this._showMajor?'active':''}" data-tog="major" title="Toggle day lines">▮</button>
-          <button class="tog ${this._showMinor?'active':''}" data-tog="minor" title="Toggle ${cfg.grid.minor_every} lines">┊</button>
+          <button class="tog ${this._showMinor?'active':''}" data-tog="minor" title="Toggle ${escapeHtml(cfg.grid.minor_every)} lines">┊</button>
         </div>`
       : "";
 
@@ -352,7 +367,7 @@ class TrendGraphCard extends HTMLElement {
       .grid-y { stroke: var(--divider-color); stroke-width: 0.5; opacity: 0.3; }
       .axis-label { fill: var(--secondary-text-color); font-size: 10px; font-family: var(--paper-font-body1_-_font-family, sans-serif); }
       .day-label { fill: var(--secondary-text-color); font-size: 9px; }
-      .line { fill: none; stroke: ${lineColor}; stroke-width: ${cfg.line.width}; stroke-linejoin: round; stroke-linecap: round; }
+      .line { fill: none; stroke: ${lineColor}; stroke-width: ${cssValue(cfg.line.width)}; stroke-linejoin: round; stroke-linecap: round; }
       .area { fill: ${lineColor}; opacity: 0.18; }
       .extrema { fill: ${lineColor}; }
       .avg { stroke: var(--secondary-text-color); stroke-dasharray: 3 3; stroke-width: 1; opacity: 0.6; }
@@ -362,10 +377,10 @@ class TrendGraphCard extends HTMLElement {
     const headerTop = `
       <div class="hdr-top">
         <div class="title-wrap">
-          ${cfg.icon ? `<ha-icon icon="${cfg.icon}"></ha-icon>` : ""}
-          <span class="title">${title}</span>
+          ${cfg.icon ? `<ha-icon icon="${escapeHtml(cfg.icon)}"></ha-icon>` : ""}
+          <span class="title">${escapeHtml(title)}</span>
         </div>
-        ${cfg.show.current_value && !Number.isNaN(current) ? `<span class="current">${current.toFixed(1)}<span class="unit">${unit}</span></span>` : ""}
+        ${cfg.show.current_value && !Number.isNaN(current) ? `<span class="current">${current.toFixed(1)}<span class="unit">${escapeHtml(unit)}</span></span>` : ""}
       </div>
     `;
     const headerBot = (rangePill || gridToggles) ? `<div class="hdr-bot">${gridToggles}${rangePill}</div>` : "";
@@ -378,7 +393,7 @@ class TrendGraphCard extends HTMLElement {
       const px = x(g.t).toFixed(1);
       const cls = g.major ? "grid-major" : "grid-minor";
       const label = g.major && cfg.grid.major_label
-        ? `<text class="day-label" x="${px}" y="${(H-4).toFixed(1)}" text-anchor="middle">${fmt(new Date(g.t), cfg.grid.major_label)}</text>`
+        ? `<text class="day-label" x="${px}" y="${(H-4).toFixed(1)}" text-anchor="middle">${escapeHtml(fmt(new Date(g.t), cfg.grid.major_label))}</text>`
         : "";
       return `<line class="${cls}" x1="${px}" x2="${px}" y1="${PAD_T}" y2="${(PAD_T+innerH).toFixed(1)}"/>${label}`;
     }).join("");
