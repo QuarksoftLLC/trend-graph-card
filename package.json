@@ -1,0 +1,11 @@
+{
+  "name": "trend-graph-card",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/entity-attribute-xss.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
